@@ -31,8 +31,6 @@ async function main() {
     const existing = await prisma.emailTemplate.findFirst({ where: { name: template.name } });
     if (!existing) {
       await prisma.emailTemplate.create({ data: template });
-    } else {
-      await prisma.emailTemplate.update({ where: { id: existing.id }, data: template });
     }
   }
 
@@ -67,11 +65,6 @@ GitHub: {{github}}`
 
   if (!settings) {
     await prisma.settings.create({
-      data: vishalSettings
-    });
-  } else {
-    await prisma.settings.update({
-      where: { id: settings.id },
       data: vishalSettings
     });
   }

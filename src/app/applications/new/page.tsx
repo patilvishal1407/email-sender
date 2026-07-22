@@ -20,8 +20,6 @@ export default async function NewApplicationPage() {
 
     if (!existingTemplate) {
       await prisma.emailTemplate.create({ data });
-    } else if (existingTemplate.subject !== data.subject || existingTemplate.body !== data.body) {
-      await prisma.emailTemplate.update({ where: { id: existingTemplate.id }, data });
     }
   }
 
