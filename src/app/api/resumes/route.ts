@@ -1,4 +1,4 @@
-import { saveResumeFile } from "@/features/resumes/resume-storage";
+import { prepareResumeFile } from "@/features/resumes/resume-storage";
 import { handleRouteError, fail, ok } from "@/lib/api-response";
 import { prisma } from "@/lib/prisma";
 import { assertSameOriginRequest } from "@/lib/request-guard";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     if (!(file instanceof File)) return fail("Resume file is required.", 422);
     if (!name) return fail("Resume name is required.", 422);
 
-    const saved = await saveResumeFile(file);
+    const saved = await prepareResumeFile(file);
     const existingCount = await prisma.resume.count();
 
     const resume = await prisma.$transaction(async (tx) => {
@@ -34,6 +34,8 @@ export async function POST(request: Request) {
           name,
           fileName: saved.fileName,
           filePath: saved.filePath,
+          fileData: saved.fileData,
+          fileMimeType: saved.fileMimeType,
           isDefault: existingCount === 0
         }
       });

@@ -1,0 +1,2 @@
+ALTER TABLE "Resume" ADD COLUMN "fileData" BYTEA;
+ALTER TABLE "Resume" ADD COLUMN "fileMimeType" TEXT;

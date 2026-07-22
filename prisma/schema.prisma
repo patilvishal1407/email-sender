@@ -20,6 +20,8 @@ model Resume {
   name         String
   fileName     String
   filePath     String
+  fileData     Bytes?
+  fileMimeType String?
   isDefault    Boolean       @default(false)
   createdAt    DateTime      @default(now())
   applications Application[]

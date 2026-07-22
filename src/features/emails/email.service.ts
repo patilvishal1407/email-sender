@@ -18,11 +18,10 @@ export async function sendJobEmail(input: SendJobEmailInput) {
     throw new Error("SMTP credentials are missing. Set EMAIL and APP_PASSWORD.");
   }
 
-  const resumePath = input.resume.filePath.startsWith("https://")
-    ? input.resume.filePath
-    : path.join(process.cwd(), "public", input.resume.filePath.replace(/^\//, ""));
+  const resumePath = path.join(process.cwd(), "public", input.resume.filePath.replace(/^\//, ""));
+  const hasDatabaseFile = Boolean(input.resume.fileData);
 
-  if (!input.resume.filePath.startsWith("https://") && !fs.existsSync(resumePath)) {
+  if (!hasDatabaseFile && !input.resume.filePath.startsWith("https://") && !fs.existsSync(resumePath)) {
     throw new Error("Selected resume file could not be found.");
   }
 
@@ -39,7 +38,9 @@ export async function sendJobEmail(input: SendJobEmailInput) {
     attachments: [
       {
         filename: input.resume.fileName,
-        path: resumePath
+        content: input.resume.fileData ? Buffer.from(input.resume.fileData) : undefined,
+        path: input.resume.fileData ? undefined : input.resume.filePath.startsWith("https://") ? input.resume.filePath : resumePath,
+        contentType: input.resume.fileMimeType ?? "application/pdf"
       }
     ]
   });
