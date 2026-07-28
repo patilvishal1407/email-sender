@@ -192,7 +192,8 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
                           {resume.isDefault ? <span className="ml-2 text-xs text-primary">Default</span> : null}
                         </p>
                         <p className="truncate text-sm text-muted-foreground">
-                          {resume.fileName} - Uploaded {formatDate(resume.createdAt)}
+                          {resume.fileName}
+                           {/* - Uploaded {formatDate(resume.createdAt)} */}
                         </p>
                       </>
                     )}
