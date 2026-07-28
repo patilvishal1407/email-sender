@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { RoleNameInput } from "@/features/roles/role-name-input";
-import { getRoleOptions } from "@/features/roles/role-options";
+import { getRoleOptions, normalizeRoleName } from "@/features/roles/role-options";
 import { formatDate } from "@/lib/utils";
 
 type Resume = {
@@ -26,10 +26,14 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
   const { toast } = useToast();
   const [name, setName] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
+  const [fileInputKey, setFileInputKey] = React.useState(0);
   const [uploading, setUploading] = React.useState(false);
+  const [replacingId, setReplacingId] = React.useState("");
   const [editingId, setEditingId] = React.useState("");
   const [editingName, setEditingName] = React.useState("");
+  const replaceInputs = React.useRef<Record<string, HTMLInputElement | null>>({});
   const roleOptions = React.useMemo(() => getRoleOptions(resumes.map((resume) => resume.name)), [resumes]);
+  const matchingResume = resumes.find((resume) => normalizeRoleName(resume.name) === normalizeRoleName(name));
 
   async function upload(event: React.FormEvent) {
     event.preventDefault();
@@ -43,18 +47,47 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
     form.append("name", name);
     form.append("file", file);
 
-    const response = await fetch("/api/resumes", { method: "POST", body: form });
+    const response = await fetch(matchingResume ? `/api/resumes/${matchingResume.id}` : "/api/resumes", {
+      method: matchingResume ? "PATCH" : "POST",
+      body: form
+    });
     const result = await response.json();
     setUploading(false);
 
     if (!response.ok || !result.ok) {
-      toast({ title: "Resume was not uploaded", description: result.message, variant: "destructive" });
+      toast({
+        title: matchingResume ? "Resume was not updated" : "Resume was not uploaded",
+        description: result.message,
+        variant: "destructive"
+      });
       return;
     }
 
-    toast({ title: "Resume uploaded" });
+    toast({ title: matchingResume ? "Resume updated" : "Resume uploaded" });
     setName("");
     setFile(null);
+    setFileInputKey((key) => key + 1);
+    router.refresh();
+  }
+
+  async function replaceFile(resume: Resume, nextFile: File | null) {
+    if (!nextFile) return;
+
+    setReplacingId(resume.id);
+    const form = new FormData();
+    form.append("name", resume.name);
+    form.append("file", nextFile);
+
+    const response = await fetch(`/api/resumes/${resume.id}`, { method: "PATCH", body: form });
+    const result = await response.json();
+    setReplacingId("");
+
+    if (!response.ok || !result.ok) {
+      toast({ title: "Resume was not updated", description: result.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Resume updated", description: `${resume.name} now uses ${nextFile.name}.` });
     router.refresh();
   }
 
@@ -100,8 +133,12 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
     <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
       <Card>
         <CardHeader>
-          <CardTitle>Upload Resume</CardTitle>
-          <CardDescription>Select an existing role or type a new one before uploading the PDF.</CardDescription>
+          <CardTitle>{matchingResume ? "Update Resume" : "Upload Resume"}</CardTitle>
+          <CardDescription>
+            {matchingResume
+              ? `Uploading a PDF for ${matchingResume.name} will replace the saved resume for that role.`
+              : "Select an existing role or type a new one before uploading the PDF."}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={upload}>
@@ -116,6 +153,7 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
             </FormField>
             <FormField label="PDF File">
               <Input
+                key={fileInputKey}
                 type="file"
                 accept="application/pdf"
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
@@ -123,7 +161,7 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
             </FormField>
             <Button type="submit" className="w-full" disabled={uploading}>
               <FileUp className="h-4 w-4" />
-              {uploading ? "Uploading..." : "Upload"}
+              {uploading ? (matchingResume ? "Updating..." : "Uploading...") : matchingResume ? "Update Resume" : "Upload"}
             </Button>
           </form>
         </CardContent>
@@ -160,6 +198,31 @@ export function ResumeManager({ resumes }: { resumes: Resume[] }) {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <Input
+                      ref={(element) => {
+                        replaceInputs.current[resume.id] = element;
+                      }}
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      aria-label={`Choose replacement PDF for ${resume.name}`}
+                      onChange={(event) => {
+                        const nextFile = event.target.files?.[0] ?? null;
+                        event.target.value = "";
+                        void replaceFile(resume, nextFile);
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Replace PDF for ${resume.name}`}
+                      disabled={replacingId === resume.id}
+                      onClick={() => replaceInputs.current[resume.id]?.click()}
+                    >
+                      <FileUp className="h-4 w-4" />
+                      {/* {replacingId === resume.id ? "Replacing..." : "Replace PDF"} */}
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"

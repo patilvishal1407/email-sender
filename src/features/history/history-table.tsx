@@ -23,7 +23,7 @@ type Props = {
 };
 
 const columns = [
-  ["company", "Company"],
+  // ["company", "Company"],
   ["role", "Role"],
   ["email", "Email"],
   ["status", "Status"],
@@ -65,13 +65,13 @@ export function HistoryTable({ rows, total, page, pages, q, sort, direction }: P
                   </th>
                 ))}
                 <th className="px-4 py-3 font-medium">Resume</th>
-                <th className="px-4 py-3 font-medium">Template</th>
+                {/* <th className="px-4 py-3 font-medium">Template</th> */}
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id} className="border-t">
-                  <td className="px-4 py-3 font-medium">{row.companyName}</td>
+                  {/* <td className="px-4 py-3 font-medium">{row.companyName}</td> */}
                   <td className="px-4 py-3">{row.jobRole}</td>
                   <td className="px-4 py-3">{row.hrEmail}</td>
                   <td className="px-4 py-3">
@@ -79,7 +79,7 @@ export function HistoryTable({ rows, total, page, pages, q, sort, direction }: P
                   </td>
                   <td className="px-4 py-3">{formatDate(row.sentAt)}</td>
                   <td className="px-4 py-3">{row.resume.name}</td>
-                  <td className="px-4 py-3">{row.template.name}</td>
+                  {/* <td className="px-4 py-3">{row.template.name}</td> */}
                 </tr>
               ))}
             </tbody>

@@ -1,4 +1,4 @@
-import { deleteResumeFile } from "@/features/resumes/resume-storage";
+import { deleteResumeFile, prepareResumeFile } from "@/features/resumes/resume-storage";
 import { resumeRenameSchema } from "@/features/resumes/resumes.validation";
 import { fail, handleRouteError, ok } from "@/lib/api-response";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +10,35 @@ export async function PATCH(request: Request, { params }: Params) {
   try {
     await assertSameOriginRequest();
     const { id } = await params;
+
+    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+      const form = await request.formData();
+      const file = form.get("file");
+      const name = String(form.get("name") || "").trim();
+
+      if (!(file instanceof File)) return fail("Resume file is required.", 422);
+      if (!name) return fail("Resume name is required.", 422);
+
+      const existing = await prisma.resume.findUnique({ where: { id } });
+      if (!existing) return fail("Resume not found.", 404);
+
+      const saved = await prepareResumeFile(file);
+      const resume = await prisma.resume.update({
+        where: { id },
+        data: {
+          name,
+          fileName: saved.fileName,
+          filePath: saved.filePath,
+          fileData: saved.fileData,
+          fileMimeType: saved.fileMimeType,
+          createdAt: new Date()
+        }
+      });
+
+      await deleteResumeFile(existing.filePath);
+      return ok(resume);
+    }
+
     const input = resumeRenameSchema.parse(await request.json());
     const resume = await prisma.resume.update({ where: { id }, data: input });
     return ok(resume);
