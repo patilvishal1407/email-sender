@@ -110,7 +110,7 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.message || "Send failed");
       toast({ title: "Email sent", description: `Application sent to ${values.hrEmail}.` });
-      router.push("/history");
+      // router.push("/history");
       router.refresh();
     } catch (error) {
       toast({
