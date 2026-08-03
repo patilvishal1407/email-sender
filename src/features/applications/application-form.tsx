@@ -111,6 +111,15 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
       if (!response.ok || !result.ok) throw new Error(result.message || "Send failed");
       toast({ title: "Email sent", description: `Application sent to ${values.hrEmail}.` });
       // router.push("/history");
+      form.reset({
+        hrEmail: "",
+        companyName: "Hiring Team",
+        jobRole: "",
+        recruiterName: "",
+        jobUrl: "",
+        templateId: "",
+        resumeId: "",
+      });
       router.refresh();
     } catch (error) {
       toast({
