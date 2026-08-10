@@ -1,15 +1,40 @@
 import { SettingsForm } from "@/features/settings/settings-form";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [settings, resumes, templates] = await Promise.all([
-    prisma.settings.findFirst(),
-    prisma.resume.findMany({ orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
-    prisma.emailTemplate.findMany({ orderBy: { name: "asc" } })
-  ]);
+  const user = await requireUser();
+  const settings = await prisma.settings.findUnique({
+    where: { userId: user.id },
+    select: {
+      senderName: true,
+      senderEmail: true,
+      smtpHost: true,
+      smtpPort: true,
+      smtpUser: true,
+      smtpPassword: true,
+      phone: true,
+      linkedin: true,
+      github: true,
+      portfolio: true,
+      signature: true,
+      defaultResumeId: true,
+      defaultTemplateId: true
+    }
+  });
+  const resumes = await prisma.resume.findMany({
+    where: { userId: user.id },
+    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+    select: { id: true, name: true }
+  });
+  const templates = await prisma.emailTemplate.findMany({
+    where: { userId: user.id },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true }
+  });
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">

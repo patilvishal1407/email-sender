@@ -111,6 +111,7 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
       if (!response.ok || !result.ok) throw new Error(result.message || "Send failed");
       toast({ title: "Email sent", description: `Application sent to ${values.hrEmail}.` });
       // router.push("/history");
+      // form.reset();
       form.reset({
         hrEmail: "",
         companyName: "Hiring Team",

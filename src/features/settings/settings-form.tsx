@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
-import { settingsSchema, type SettingsInput } from "@/features/settings/settings.validation";
+import { settingsSchema, type SettingsFormInput, type SettingsInput } from "@/features/settings/settings.validation";
 import { useToast } from "@/components/app/toast-provider";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -16,6 +16,10 @@ type Option = { id: string; name: string };
 type SettingsValue = {
   senderName?: string | null;
   senderEmail?: string | null;
+  smtpHost?: string | null;
+  smtpPort?: number | null;
+  smtpUser?: string | null;
+  smtpPassword?: string | null;
   phone?: string | null;
   linkedin?: string | null;
   github?: string | null;
@@ -36,11 +40,15 @@ export function SettingsForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const form = useForm<SettingsInput>({
+  const form = useForm<SettingsFormInput, unknown, SettingsInput>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
       senderName: settings?.senderName ?? "",
       senderEmail: settings?.senderEmail ?? "",
+      smtpHost: settings?.smtpHost ?? "",
+      smtpPort: settings?.smtpPort ?? null,
+      smtpUser: settings?.smtpUser ?? "",
+      smtpPassword: settings?.smtpPassword ?? "",
       phone: settings?.phone ?? "",
       linkedin: settings?.linkedin ?? "",
       github: settings?.github ?? "",
@@ -74,6 +82,18 @@ export function SettingsForm({
         </FormField>
         <FormField label="Email" error={form.formState.errors.senderEmail?.message}>
           <Input type="email" {...form.register("senderEmail")} />
+        </FormField>
+        <FormField label="SMTP Host" error={form.formState.errors.smtpHost?.message}>
+          <Input placeholder="smtp.gmail.com" {...form.register("smtpHost")} />
+        </FormField>
+        <FormField label="SMTP Port" error={form.formState.errors.smtpPort?.message}>
+          <Input type="number" placeholder="465" {...form.register("smtpPort")} />
+        </FormField>
+        <FormField label="SMTP Username" error={form.formState.errors.smtpUser?.message}>
+          <Input type="email" placeholder="your@email.com" {...form.register("smtpUser")} />
+        </FormField>
+        <FormField label="SMTP Password / App Password" error={form.formState.errors.smtpPassword?.message}>
+          <Input type="password" autoComplete="new-password" {...form.register("smtpPassword")} />
         </FormField>
         <FormField label="Phone" error={form.formState.errors.phone?.message}>
           <Input {...form.register("phone")} />

@@ -1,10 +1,23 @@
 import { ResumeManager } from "@/features/resumes/resume-manager";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function ResumesPage() {
-  const resumes = await prisma.resume.findMany({ orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] });
+  const user = await requireUser();
+  const resumes = await prisma.resume.findMany({
+    where: { userId: user.id },
+    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true,
+      name: true,
+      fileName: true,
+      filePath: true,
+      isDefault: true,
+      createdAt: true
+    }
+  });
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">

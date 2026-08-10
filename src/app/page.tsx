@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FileText, MailCheck, MailPlus, StickyNote } from "lucide-react";
 import { getDashboardData } from "@/features/dashboard/dashboard.queries";
+import { requireUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
@@ -8,11 +9,12 @@ import { formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  const user = await requireUser();
   let data: Awaited<ReturnType<typeof getDashboardData>> | null = null;
   let setupError = "";
 
   try {
-    data = await getDashboardData();
+    data = await getDashboardData(user.id);
   } catch {
     setupError = "Connect PostgreSQL, run Prisma migrations, then seed the database to unlock the dashboard.";
   }

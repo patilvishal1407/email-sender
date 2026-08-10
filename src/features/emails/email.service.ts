@@ -1,21 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
 import nodemailer from "nodemailer";
-import type { Resume } from "@prisma/client";
+import type { Resume, Settings } from "@prisma/client";
 
 export type SendJobEmailInput = {
   to: string;
   subject: string;
   body: string;
   resume: Resume;
+  settings: Settings;
 };
 
 export async function sendJobEmail(input: SendJobEmailInput) {
-  const user = process.env.EMAIL;
-  const pass = process.env.APP_PASSWORD;
+  const user = input.settings.smtpUser || input.settings.senderEmail || "";
+  const pass = input.settings.smtpPassword || "";
+  const host = input.settings.smtpHost || "";
+  const port = input.settings.smtpPort || 465;
 
-  if (!user || !pass) {
-    throw new Error("SMTP credentials are missing. Set EMAIL and APP_PASSWORD.");
+  if (!host || !user || !pass) {
+    throw new Error("SMTP credentials are missing. Add SMTP host, username, and password in Settings.");
   }
 
   const resumePath = path.join(process.cwd(), "public", input.resume.filePath.replace(/^\//, ""));
@@ -26,12 +29,14 @@ export async function sendJobEmail(input: SendJobEmailInput) {
   }
 
   const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host,
+    port,
+    secure: port === 465,
     auth: { user, pass }
   });
 
   await transporter.sendMail({
-    from: user,
+    from: input.settings.senderEmail || user,
     to: input.to,
     subject: input.subject,
     text: input.body,

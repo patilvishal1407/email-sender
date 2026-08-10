@@ -1,5 +1,6 @@
 import { historyQuerySchema } from "@/features/applications/applications.validation";
 import { HistoryTable } from "@/features/history/history-table";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
@@ -13,6 +14,7 @@ export default async function HistoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const user = await requireUser();
   const query = historyQuerySchema.parse({
     q: typeof params.q === "string" ? params.q : "",
     page: typeof params.page === "string" ? params.page : "1",
@@ -22,6 +24,7 @@ export default async function HistoryPage({
 
   const where: Prisma.ApplicationWhereInput = query.q
     ? {
+        userId: user.id,
         OR: [
           { companyName: { contains: query.q, mode: "insensitive" } },
           { jobRole: { contains: query.q, mode: "insensitive" } },
@@ -29,7 +32,7 @@ export default async function HistoryPage({
           { status: { name: { contains: query.q, mode: "insensitive" } } }
         ]
       }
-    : {};
+    : { userId: user.id };
 
   const orderBy: Prisma.ApplicationOrderByWithRelationInput =
     query.sort === "company"

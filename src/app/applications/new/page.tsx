@@ -5,14 +5,17 @@ import {
   ROLE_TEMPLATE_SUBJECT
 } from "@/features/roles/role-options";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewApplicationPage() {
+  const user = await requireUser();
   for (const role of DEFAULT_ROLE_OPTIONS) {
-    const existingTemplate = await prisma.emailTemplate.findFirst({ where: { name: role } });
+    const existingTemplate = await prisma.emailTemplate.findFirst({ where: { userId: user.id, name: role } });
     const data = {
+      userId: user.id,
       name: role,
       subject: ROLE_TEMPLATE_SUBJECT,
       body: ROLE_TEMPLATE_BODY
@@ -24,9 +27,20 @@ export default async function NewApplicationPage() {
   }
 
   const [resumes, templates, settings] = await Promise.all([
-    prisma.resume.findMany({ orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
-    prisma.emailTemplate.findMany({ orderBy: { name: "asc" } }),
-    prisma.settings.findFirst()
+    prisma.resume.findMany({
+      where: { userId: user.id },
+      orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+      select: { id: true, name: true, isDefault: true }
+    }),
+    prisma.emailTemplate.findMany({
+      where: { userId: user.id },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true }
+    }),
+    prisma.settings.findUnique({
+      where: { userId: user.id },
+      select: { defaultResumeId: true, defaultTemplateId: true }
+    })
   ]);
 
   return (
