@@ -5,6 +5,7 @@ import {
   ROLE_TEMPLATE_BODY,
   ROLE_TEMPLATE_SUBJECT
 } from "../src/features/roles/role-options";
+import { DEFAULT_SIGNATURE } from "../src/features/settings/default-signature";
 import { hashPassword } from "../src/lib/password";
 
 const prisma = new PrismaClient();
@@ -80,12 +81,7 @@ async function main() {
     phone: "+91-7264850485",
     linkedin: "https://www.linkedin.com/in/vishal1407",
     github: "https://github.com/patilvishal1407",
-    signature: `Best Regards,
-{{senderName}}
-Phone: {{phone}}
-Email: {{senderEmail}}
-LinkedIn: {{linkedin}}
-GitHub: {{github}}`
+    signature: DEFAULT_SIGNATURE
   };
 
   if (!settings) {

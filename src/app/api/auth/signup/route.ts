@@ -1,4 +1,5 @@
 import { ROLE_TEMPLATE_BODY, ROLE_TEMPLATE_SUBJECT } from "@/features/roles/role-options";
+import { DEFAULT_SIGNATURE } from "@/features/settings/default-signature";
 import { signupSchema } from "@/features/auth/auth.validation";
 import { fail, handleRouteError, ok } from "@/lib/api-response";
 import { setSession } from "@/lib/auth";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
           create: {
             senderName: input.name,
             senderEmail: input.email,
-            signature: `Best Regards,\n{{senderName}}`
+            signature: DEFAULT_SIGNATURE
           }
         },
         templates: {

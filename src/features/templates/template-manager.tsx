@@ -192,7 +192,7 @@ export function TemplateManager({ templates }: { templates: Template[] }) {
             ))}
           </div>
           <div className="rounded-md border bg-muted/40 p-3 text-sm">
-            <p className="font-medium">Signature supports</p>
+            <p className="font-medium">Signature supports- From Setting</p>
             <p className="mt-1 text-muted-foreground">{signaturePlaceholders.join(", ")}</p>
           </div>
         </CardContent>

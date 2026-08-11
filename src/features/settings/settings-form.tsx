@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
+import { FileSignature, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { settingsSchema, type SettingsFormInput, type SettingsInput } from "@/features/settings/settings.validation";
+import { DEFAULT_SIGNATURE } from "@/features/settings/default-signature";
 import { useToast } from "@/components/app/toast-provider";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -149,7 +150,26 @@ export function SettingsForm({
         </FormField>
       </div>
       <FormField label="Email Signature" error={form.formState.errors.signature?.message}>
-        <Textarea rows={8} {...form.register("signature")} />
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className="space-y-3">
+            <div className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
+              <p className="font-medium text-foreground">Suggested signature format</p>
+              <pre className="mt-2 whitespace-pre-wrap font-sans text-sm">{DEFAULT_SIGNATURE}</pre>
+            </div>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => form.setValue("signature", DEFAULT_SIGNATURE, { shouldDirty: true, shouldValidate: true })}
+              >
+                <FileSignature className="h-4 w-4" />
+                Use Default Signature
+              </Button>
+            </div>
+          </div>
+          <Textarea rows={8} {...form.register("signature")} />
+        </div>
       </FormField>
       <div className="flex justify-end">
         <Button type="submit">
