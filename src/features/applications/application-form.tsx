@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, Send, X } from "lucide-react";
+import { Edit3, Eye, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { applicationSchema, type ApplicationInput } from "@/features/applications/applications.validation";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { RoleNameInput } from "@/features/roles/role-name-input";
 import { DEFAULT_ROLE_OPTIONS, getRoleOptions, getRoleTemplateName, normalizeRoleName } from "@/features/roles/role-options";
 
@@ -35,6 +36,7 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
   const [preview, setPreview] = React.useState<Preview | null>(null);
   const [isPreviewing, setIsPreviewing] = React.useState(false);
   const [isSending, setIsSending] = React.useState(false);
+  const [customizing, setCustomizing] = React.useState(false);
 
   const roleOptions = React.useMemo(() => getRoleOptions(resumes.map((resume) => resume.name)), [resumes]);
   const fallbackTemplate =
@@ -54,7 +56,9 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
       recruiterName: "",
       jobUrl: "",
       templateId: "",
-      resumeId: ""
+      resumeId: "",
+      customSubject: "",
+      customBody: ""
     }
   });
 
@@ -120,7 +124,10 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
         jobUrl: "",
         templateId: "",
         resumeId: "",
+        customSubject: "",
+        customBody: "",
       });
+      setCustomizing(false);
       router.refresh();
     } catch (error) {
       toast({
@@ -166,6 +173,31 @@ export function ApplicationForm({ resumes, templates, settings }: Props) {
             ) : null}
           </div>
         ) : null}
+
+        <div className="rounded-md border bg-muted/30 p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-medium">Email content</p>
+              <p className="text-sm text-muted-foreground">
+                {customizing ? "Empty custom fields will use the selected template defaults." : "Using the selected template defaults."}
+              </p>
+            </div>
+            <Button type="button" variant="outline" onClick={() => setCustomizing((value) => !value)}>
+              <Edit3 className="h-4 w-4" />
+              {customizing ? "Use Defaults" : "Customize"}
+            </Button>
+          </div>
+          {customizing ? (
+            <div className="mt-4 grid gap-4">
+              <FormField label="Custom Subject" error={form.formState.errors.customSubject?.message}>
+                <Input placeholder="Leave empty to use template subject" {...form.register("customSubject")} />
+              </FormField>
+              <FormField label="Custom Mail Template" error={form.formState.errors.customBody?.message}>
+                <Textarea rows={8} placeholder="Leave empty to use template body" {...form.register("customBody")} />
+              </FormField>
+            </div>
+          ) : null}
+        </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={() => router.push("/")}>

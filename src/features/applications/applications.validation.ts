@@ -7,7 +7,9 @@ export const applicationSchema = z.object({
   recruiterName: z.string().trim().optional(),
   jobUrl: z.string().trim().url("Enter a valid job URL").optional().or(z.literal("")),
   templateId: z.string().min(1, "Select a template"),
-  resumeId: z.string().min(1, "Select a resume")
+  resumeId: z.string().min(1, "Select a resume"),
+  customSubject: z.string().trim().optional(),
+  customBody: z.string().trim().optional()
 });
 
 export const historyQuerySchema = z.object({

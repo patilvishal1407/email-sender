@@ -16,6 +16,27 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Template = TemplateInput & { id: string };
 
+const templatePlaceholders = [
+  { token: "{{role}}", label: "Selected role" },
+  { token: "{{opportunityRole}}", label: "Opportunity role text" },
+  { token: "{{senderName}}", label: "Sender name" },
+  { token: "{{phone}}", label: "Phone" },
+  { token: "{{senderEmail}}", label: "Sender email" },
+  { token: "{{linkedin}}", label: "LinkedIn" },
+  { token: "{{github}}", label: "GitHub" },
+  { token: "{{portfolio}}", label: "Portfolio" },
+  { token: "{{signature}}", label: "Full signature" }
+];
+
+const signaturePlaceholders = [
+  "{{senderName}}",
+  "{{phone}}",
+  "{{senderEmail}}",
+  "{{linkedin}}",
+  "{{github}}",
+  "{{portfolio}}"
+];
+
 export function TemplateManager({ templates }: { templates: Template[] }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -66,6 +87,14 @@ export function TemplateManager({ templates }: { templates: Template[] }) {
     router.refresh();
   }
 
+  function appendToBody(token: string) {
+    const body = form.getValues("body");
+    form.setValue("body", `${body}${body.endsWith("\n") || body.length === 0 ? "" : "\n"}${token}`, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+  }
+
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
       <Card>
@@ -99,6 +128,7 @@ export function TemplateManager({ templates }: { templates: Template[] }) {
         </CardContent>
       </Card>
 
+      <div className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>{selected ? "Edit Template" : "Create Template"}</CardTitle>
@@ -140,6 +170,34 @@ export function TemplateManager({ templates }: { templates: Template[] }) {
           </form>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Placeholders</CardTitle>
+          <CardDescription>Click a placeholder to add it to the email body.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {templatePlaceholders.map((placeholder) => (
+              <Button
+                key={placeholder.token}
+                type="button"
+                variant="outline"
+                size="sm"
+                title={placeholder.label}
+                onClick={() => appendToBody(placeholder.token)}
+              >
+                {placeholder.token}
+              </Button>
+            ))}
+          </div>
+          <div className="rounded-md border bg-muted/40 p-3 text-sm">
+            <p className="font-medium">Signature supports</p>
+            <p className="mt-1 text-muted-foreground">{signaturePlaceholders.join(", ")}</p>
+          </div>
+        </CardContent>
+      </Card>
+      </div>
 
       <Dialog open={Boolean(preview)} onOpenChange={(open) => !open && setPreview(null)}>
         <DialogContent>

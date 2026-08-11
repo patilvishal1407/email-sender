@@ -1,8 +1,4 @@
-import {
-  DEFAULT_ROLE_OPTIONS,
-  ROLE_TEMPLATE_BODY,
-  ROLE_TEMPLATE_SUBJECT
-} from "@/features/roles/role-options";
+import { ROLE_TEMPLATE_BODY, ROLE_TEMPLATE_SUBJECT } from "@/features/roles/role-options";
 import { signupSchema } from "@/features/auth/auth.validation";
 import { fail, handleRouteError, ok } from "@/lib/api-response";
 import { setSession } from "@/lib/auth";
@@ -30,11 +26,11 @@ export async function POST(request: Request) {
           }
         },
         templates: {
-          create: DEFAULT_ROLE_OPTIONS.map((role) => ({
-            name: role,
+          create: {
+            name: "Reference Template",
             subject: ROLE_TEMPLATE_SUBJECT,
             body: ROLE_TEMPLATE_BODY
-          }))
+          }
         }
       }
     });

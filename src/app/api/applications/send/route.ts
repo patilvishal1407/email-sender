@@ -24,8 +24,10 @@ export async function POST(request: Request) {
     if (!settings) return fail("Add sender and SMTP settings before sending email.", 422);
     if (!sentStatus) return fail("Application statuses are not seeded.", 500);
 
-    const subject = renderTemplate(template.subject, { ...input, settings });
-    const body = renderTemplate(template.body, { ...input, settings });
+    const subjectTemplate = input.customSubject?.trim() || template.subject;
+    const bodyTemplate = input.customBody?.trim() || template.body;
+    const subject = renderTemplate(subjectTemplate, { ...input, settings });
+    const body = renderTemplate(bodyTemplate, { ...input, settings });
 
     await sendJobEmail({
       to: input.hrEmail,

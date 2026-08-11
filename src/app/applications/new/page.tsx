@@ -1,9 +1,5 @@
 import { ApplicationForm } from "@/features/applications/application-form";
-import {
-  DEFAULT_ROLE_OPTIONS,
-  ROLE_TEMPLATE_BODY,
-  ROLE_TEMPLATE_SUBJECT
-} from "@/features/roles/role-options";
+import { ROLE_TEMPLATE_BODY, ROLE_TEMPLATE_SUBJECT } from "@/features/roles/role-options";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,18 +8,16 @@ export const dynamic = "force-dynamic";
 
 export default async function NewApplicationPage() {
   const user = await requireUser();
-  for (const role of DEFAULT_ROLE_OPTIONS) {
-    const existingTemplate = await prisma.emailTemplate.findFirst({ where: { userId: user.id, name: role } });
-    const data = {
-      userId: user.id,
-      name: role,
-      subject: ROLE_TEMPLATE_SUBJECT,
-      body: ROLE_TEMPLATE_BODY
-    };
-
-    if (!existingTemplate) {
-      await prisma.emailTemplate.create({ data });
-    }
+  const templateCount = await prisma.emailTemplate.count({ where: { userId: user.id } });
+  if (templateCount === 0) {
+    await prisma.emailTemplate.create({
+      data: {
+        userId: user.id,
+        name: "Reference Template",
+        subject: ROLE_TEMPLATE_SUBJECT,
+        body: ROLE_TEMPLATE_BODY
+      }
+    });
   }
 
   const [resumes, templates, settings] = await Promise.all([

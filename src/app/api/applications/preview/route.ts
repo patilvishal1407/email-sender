@@ -20,9 +20,12 @@ export async function POST(request: Request) {
     if (!template) return fail("Selected template does not exist.", 404);
     if (!resume) return fail("Selected resume does not exist.", 404);
 
+    const subjectTemplate = input.customSubject?.trim() || template.subject;
+    const bodyTemplate = input.customBody?.trim() || template.body;
+
     return ok({
-      subject: renderTemplate(template.subject, { ...input, settings }),
-      body: renderTemplate(template.body, { ...input, settings }),
+      subject: renderTemplate(subjectTemplate, { ...input, settings }),
+      body: renderTemplate(bodyTemplate, { ...input, settings }),
       resumeName: resume.name
     });
   } catch (error) {
