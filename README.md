@@ -96,3 +96,5 @@ public/uploads/resumes/
 5. Deploy the Next.js app to Vercel.
 
 Uploaded resumes are stored under `public/uploads/resumes` for local usage. For production on Vercel, move resume storage to durable object storage such as Vercel Blob, S3, or another persistent storage provider before relying on uploads across deployments.
+
+hiiiii
